@@ -1,0 +1,38 @@
+---
+description: Hexagonal architecture rules for mcp-asdeporte
+globs:
+  - src/**/*.ts
+alwaysApply: true
+---
+
+# Hexagonal layers (same as ms-event-v2 / ms-inscription-v2)
+
+Per module under `src/<module>/`:
+
+| Layer | Path | Responsibility |
+|-------|------|----------------|
+| domain | `domain/` | entities/interfaces (`*.interface.ts`), dto, enum, repositories (ports). No Nest/HTTP imports. |
+| application | `application/<use-case>/<use-case>.service.ts` | Use-cases. Depend on ports only. |
+| infrastructure | `infrastructure/` | Adapters implementing ports (`*-graphql.repository.ts`, etc.). |
+| controllers | `controllers/` | MCP tools (`@Injectable` + `@Tool`). Call application only. |
+
+## Forbidden
+
+- `application` → `infrastructure`
+- `domain` → NestJS / HTTP / GraphQL clients
+- `controllers` → `infrastructure` directly (go through application)
+
+## Imports
+
+Usar siempre aliases (`@event/...`, `@shared/...`, `@inscription/...`). No paths relativos. Excepción: `main.ts` → `./app.module`.
+
+## Naming
+
+- Ports / services: `domain/services/*-service.interface.ts` → `XxxServiceInterface` + `Symbol('XxxServiceInterface')`
+- Alta en módulo: `{ provide: XXX_SERVICE, useClass: XxxService }` (igual repos)
+- Controllers inyectan `@Inject(XXX_SERVICE)` + tipo interface
+- Entities / DTOs: `readonly` en props; opcionales con `?` (sin `| null` ni `| undefined`)
+- Use-cases: `<action>/<action>.service.ts` implements `XxxServiceInterface`
+- Adapters: `*-graphql.repository.ts`, `*-typesense.repository.ts`
+- Tools: `<action>/<action>.controller.ts`
+

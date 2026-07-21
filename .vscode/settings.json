@@ -1,0 +1,4 @@
+{
+  "jest.runMode": "deferred",
+  "jest.autoRun": "off"
+}
